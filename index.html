@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DWD Wetter-Warnsystem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            color: #4da6ff;
+        }
+
+        .section {
+            background-color: #1a1a1a;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(77, 166, 255, 0.1);
+        }
+
+        .section h2 {
+            color: #4da6ff;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #4da6ff;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cccccc;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #444444;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #4da6ff;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #4da6ff;
+        }
+
+        .slider-container {
+            margin-top: 10px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            background: #2a2a2a;
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #4da6ff;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #4da6ff;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+        }
+
+        .value-display {
+            text-align: right;
+            color: #4da6ff;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        button {
+            background-color: #4da6ff;
+            color: #000000;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #66b3ff;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #666666;
+            cursor: not-allowed;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .status.success {
+            background-color: #1a4d1a;
+            border: 1px solid #2d7a2d;
+            color: #66ff66;
+        }
+
+        .status.error {
+            background-color: #4d1a1a;
+            border: 1px solid #7a2d2d;
+            color: #ff6666;
+        }
+
+        .status.info {
+            background-color: #1a3d4d;
+            border: 1px solid #2d5f7a;
+            color: #66ccff;
+        }
+
+        .info-text {
+            font-size: 0.9em;
+            color: #999999;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .section {
+                padding: 15px;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .coordinates-display {
+            background-color: #2a2a2a;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 0.9em;
+            color: #4da6ff;
+        }
+
+        .advanced-settings {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #444444;
+        }
+
+        .threshold-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .monitoring-status {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            border-left: 4px solid #4da6ff;
+        }
+
+        .monitoring-status.active {
+            border-left-color: #00ff00;
+        }
+
+        .last-check {
+            font-size: 0.85em;
+            color: #999999;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌦️ DWD Wetter-Warnsystem</h1>
+
+        <div class="section">
+            <h2>📍 Standort</h2>
+            <div class="input-group">
+                <label for="location">Ortsname oder Postleitzahl:</label>
+                <input type="text" id="location" placeholder="z.B. Stuttgart oder 70173">
+                <p class="info-text">Geben Sie einen Ortsnamen oder eine PLZ ein</p>
+            </div>
+            <button onclick="verifyLocation()">Standort verifizieren</button>
+            <div id="coordinates" class="coordinates-display" style="display: none;"></div>
+        </div>
+
+        <div class="section">
+            <h2>⚙️ Warnparameter</h2>
+
+            <div class="input-group">
+                <label>Wovor möchten Sie gewarnt werden?</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="warn_rain" value="rain" checked>
+                        <label for="warn_rain">Regen</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="warn_snow" value="snow">
+                        <label for="warn_snow">Schnee</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="warn_storm" value="storm" checked>
+                        <label for="warn_storm">Sturm</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="warn_thunder" value="thunder" checked>
+                        <label for="warn_thunder">Gewitter</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="warn_frost" value="frost">
+                        <label for="warn_frost">Frost</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="warn_heat" value="heat">
+                        <label for="warn_heat">Hitze</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="warn_fog" value="fog">
+                        <label for="warn_fog">Nebel</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="warn_ice" value="ice" checked>
+                        <label for="warn_ice">Glatteis</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="hours_ahead">Wie viele Stunden im Voraus warnen? <span id="hours_value" class="value-display">6h</span></label>
+                <div class="slider-container">
+                    <input type="range" id="hours_ahead" min="1" max="72" value="6" oninput="updateValue('hours', this.value)">
+                </div>
+                <p class="info-text">1-72 Stunden Vorlaufzeit</p>
+            </div>
+
+            <div class="input-group">
+                <label for="check_interval">Prüfintervall: <span id="check_interval_value" class="value-display">30 Min</span></label>
+                <div class="slider-container">
+                    <input type="range" id="check_interval" min="5" max="120" step="5" value="30" oninput="updateValue('check_interval', this.value)">
+                </div>
+                <p class="info-text">Wie oft soll das System die Wetterdaten prüfen?</p>
+            </div>
+
+            <div class="advanced-settings">
+                <h3 style="color: #4da6ff; margin-bottom: 15px; font-size: 1.1em;">🎯 Schwellenwerte</h3>
+
+                <div class="threshold-grid">
+                    <div class="input-group">
+                        <label for="rain_threshold">Regenwahrscheinlichkeit: <span id="rain_threshold_value" class="value-display">70%</span></label>
+                        <input type="range" id="rain_threshold" min="0" max="100" value="70" oninput="updateValue('rain_threshold', this.value)">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="rain_amount">Regenmenge (mm): <span id="rain_amount_value" class="value-display">5 mm</span></label>
+                        <input type="range" id="rain_amount" min="0" max="50" value="5" oninput="updateValue('rain_amount', this.value)">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="wind_speed">Windgeschwindigkeit (km/h): <span id="wind_speed_value" class="value-display">50 km/h</span></label>
+                        <input type="range" id="wind_speed" min="0" max="150" value="50" oninput="updateValue('wind_speed', this.value)">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="temp_high">Höchsttemperatur (°C): <span id="temp_high_value" class="value-display">30°C</span></label>
+                        <input type="range" id="temp_high" min="20" max="45" value="30" oninput="updateValue('temp_high', this.value)">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="temp_low">Tiefsttemperatur (°C): <span id="temp_low_value" class="value-display">0°C</span></label>
+                        <input type="range" id="temp_low" min="-20" max="10" value="0" oninput="updateValue('temp_low', this.value)">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="visibility">Sichtweite (m): <span id="visibility_value" class="value-display">1000 m</span></label>
+                        <input type="range" id="visibility" min="0" max="10000" step="100" value="1000" oninput="updateValue('visibility', this.value)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔔 Aktivierung</h2>
+            <button onclick="startMonitoring()" id="startBtn">Wetter-Überwachung starten</button>
+            <button onclick="stopMonitoring()" id="stopBtn" style="display: none; background-color: #ff6666;">Überwachung stoppen</button>
+
+            <div id="monitoring_display" class="monitoring-status" style="display: none;">
+                <div><strong>Status:</strong> <span id="status_text">Inaktiv</span></div>
+                <div class="last-check"><strong>Letzte Prüfung:</strong> <span id="last_check">Noch keine</span></div>
+                <div class="last-check"><strong>Nächste Prüfung:</strong> <span id="next_check">-</span></div>
+            </div>
+
+            <div id="notification_status" class="status"></div>
+        </div>
+    </div>
+
+    <script>
+        let locationData = null;
+        let monitoringInterval = null;
+        let isMonitoring = false;
+
+        // Wert-Updates für Slider
+        function updateValue(type, value) {
+            const displays = {
+                'hours': value + 'h',
+                'check_interval': value + ' Min',
+                'rain_threshold': value + '%',
+                'rain_amount': value + ' mm',
+                'wind_speed': value + ' km/h',
+                'temp_high': value + '°C',
+                'temp_low': value + '°C',
+                'visibility': value + ' m'
+            };
+            document.getElementById(type + '_value').textContent = displays[type];
+        }
+
+        // Standort verifizieren
+        async function verifyLocation() {
+            const location = document.getElementById('location').value.trim();
+            if (!location) {
+                showStatus('notification_status', 'error', 'Bitte geben Sie einen Standort ein.');
+                return;
+            }
+
+            showStatus('notification_status', 'info', 'Standort wird gesucht...');
+
+            try {
+                const response = await fetch(
+                    \`https://nominatim.openstreetmap.org/search?q=\${encodeURIComponent(location)}&country=Germany&format=json&limit=1\`,
+                    {
+                        headers: {
+                            'User-Agent': 'DWD-Weather-Warning-System'
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (data.length > 0) {
+                    locationData = {
+                        name: data[0].display_name,
+                        lat: parseFloat(data[0].lat).toFixed(4),
+                        lon: parseFloat(data[0].lon).toFixed(4)
+                    };
+
+                    document.getElementById('coordinates').innerHTML = \`
+                        <strong>Gefunden:</strong> \${locationData.name}<br>
+                        <strong>Koordinaten:</strong> \${locationData.lat}°N, \${locationData.lon}°E
+                    \`;
+                    document.getElementById('coordinates').style.display = 'block';
+                    showStatus('notification_status', 'success', '✓ Standort erfolgreich verifiziert!');
+
+                    // Speichern
+                    saveSettings();
+                } else {
+                    showStatus('notification_status', 'error', 'Standort konnte nicht gefunden werden.');
+                }
+            } catch (error) {
+                showStatus('notification_status', 'error', 'Fehler bei der Standortsuche: ' + error.message);
+            }
+        }
+
+        // Einstellungen speichern
+        function saveSettings() {
+            if (!locationData) return;
+
+            const warnings = [];
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                warnings.push(cb.value);
+            });
+
+            const settings = {
+                location: locationData,
+                warnings: warnings,
+                hoursAhead: parseInt(document.getElementById('hours_ahead').value),
+                checkInterval: parseInt(document.getElementById('check_interval').value),
+                thresholds: {
+                    rainProbability: parseInt(document.getElementById('rain_threshold').value),
+                    rainAmount: parseFloat(document.getElementById('rain_amount').value),
+                    windSpeed: parseInt(document.getElementById('wind_speed').value),
+                    tempHigh: parseInt(document.getElementById('temp_high').value),
+                    tempLow: parseInt(document.getElementById('temp_low').value),
+                    visibility: parseInt(document.getElementById('visibility').value)
+                },
+                timestamp: new Date().toISOString()
+            };
+
+            localStorage.setItem('dwd_warning_settings', JSON.stringify(settings));
+            return settings;
+        }
+
+        // Monitoring starten
+        async function startMonitoring() {
+            if (!locationData) {
+                showStatus('notification_status', 'error', 'Bitte verifizieren Sie zuerst Ihren Standort.');
+                return;
+            }
+
+            const warnings = [];
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
+                warnings.push(cb.value);
+            });
+
+            if (warnings.length === 0) {
+                showStatus('notification_status', 'error', 'Bitte wählen Sie mindestens einen Warnparameter aus.');
+                return;
+            }
+
+            // Benachrichtigungen anfordern
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                const permission = await Notification.requestPermission();
+                if (permission !== 'granted') {
+                    showStatus('notification_status', 'error', 'Push-Benachrichtigungen wurden abgelehnt. Das System kann nicht starten.');
+                    return;
+                }
+            }
+
+            const settings = saveSettings();
+            isMonitoring = true;
+
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('stopBtn').style.display = 'block';
+            document.getElementById('monitoring_display').style.display = 'block';
+            document.getElementById('monitoring_display').classList.add('active');
+            document.getElementById('status_text').textContent = '🟢 Aktiv';
+            document.getElementById('status_text').style.color = '#00ff00';
+
+            showStatus('notification_status', 'success', '✓ Wetter-Überwachung gestartet! Sie erhalten Benachrichtigungen basierend auf Ihren Einstellungen.');
+
+            // Erste Prüfung sofort
+            await checkWeather(settings);
+
+            // Dann regelmäßig prüfen
+            const intervalMs = settings.checkInterval * 60 * 1000;
+            monitoringInterval = setInterval(() => {
+                if (isMonitoring) {
+                    checkWeather(settings);
+                }
+            }, intervalMs);
+        }
+
+        // Monitoring stoppen
+        function stopMonitoring() {
+            isMonitoring = false;
+            if (monitoringInterval) {
+                clearInterval(monitoringInterval);
+                monitoringInterval = null;
+            }
+
+            document.getElementById('startBtn').style.display = 'block';
+            document.getElementById('stopBtn').style.display = 'none';
+            document.getElementById('monitoring_display').classList.remove('active');
+            document.getElementById('status_text').textContent = '⚪ Gestoppt';
+            document.getElementById('status_text').style.color = '#999999';
+            document.getElementById('next_check').textContent = '-';
+
+            showStatus('notification_status', 'info', 'Wetter-Überwachung gestoppt.');
+        }
+
+        // Wetter prüfen
+        async function checkWeather(settings) {
+            const now = new Date();
+            document.getElementById('last_check').textContent = now.toLocaleTimeString('de-DE');
+
+            const nextCheck = new Date(now.getTime() + settings.checkInterval * 60 * 1000);
+            document.getElementById('next_check').textContent = nextCheck.toLocaleTimeString('de-DE');
+
+            try {
+                // Wetterdaten von Bright Sky API abrufen
+                const endDate = new Date(now.getTime() + settings.hoursAhead * 60 * 60 * 1000);
+
+                const url = \`https://api.brightsky.dev/weather?lat=\${settings.location.lat}&lon=\${settings.location.lon}&date=\${now.toISOString().split('T')[0]}&last_date=\${endDate.toISOString().split('T')[0]}\`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                if (data && data.weather) {
+                    const warnings = analyzeWeather(data.weather, settings);
+
+                    if (warnings.length > 0) {
+                        console.log('Warnungen gefunden:', warnings);
+                        warnings.forEach(warning => sendNotification(warning, settings));
+                    }
+                }
+            } catch (error) {
+                console.error('Fehler beim Abrufen der Wetterdaten:', error);
+            }
+        }
+
+        // Wetterdaten analysieren
+        function analyzeWeather(weatherData, settings) {
+            const warnings = [];
+            const forecastData = weatherData.slice(0, settings.hoursAhead);
+
+            for (const hour of forecastData) {
+                const timestamp = new Date(hour.timestamp);
+
+                // Regen
+                if (settings.warnings.includes('rain')) {
+                    const precip = hour.precipitation || 0;
+                    const precipProb = hour.precipitation_probability || 0;
+
+                    if (precip >= settings.thresholds.rainAmount && 
+                        precipProb >= settings.thresholds.rainProbability) {
+                        warnings.push({
+                            type: 'rain',
+                            time: timestamp,
+                            message: \`Regenwarnung: \${precip}mm bei \${precipProb}% Wahrscheinlichkeit\`
+                        });
+                    }
+                }
+
+                // Sturm
+                if (settings.warnings.includes('storm')) {
+                    const windSpeed = hour.wind_speed || 0;
+                    if (windSpeed >= settings.thresholds.windSpeed) {
+                        warnings.push({
+                            type: 'storm',
+                            time: timestamp,
+                            message: \`Sturmwarnung: \${windSpeed} km/h\`
+                        });
+                    }
+                }
+
+                // Gewitter
+                if (settings.warnings.includes('thunder')) {
+                    const condition = (hour.condition || '').toLowerCase();
+                    if (condition.includes('thunderstorm')) {
+                        warnings.push({
+                            type: 'thunder',
+                            time: timestamp,
+                            message: 'Gewitterwarnung'
+                        });
+                    }
+                }
+
+                // Hitze
+                if (settings.warnings.includes('heat')) {
+                    const temp = hour.temperature || 0;
+                    if (temp >= settings.thresholds.tempHigh) {
+                        warnings.push({
+                            type: 'heat',
+                            time: timestamp,
+                            message: \`Hitzewarnung: \${temp}°C\`
+                        });
+                    }
+                }
+
+                // Frost
+                if (settings.warnings.includes('frost')) {
+                    const temp = hour.temperature || 0;
+                    if (temp <= settings.thresholds.tempLow) {
+                        warnings.push({
+                            type: 'frost',
+                            time: timestamp,
+                            message: \`Frostwarnung: \${temp}°C\`
+                        });
+                    }
+                }
+
+                // Schnee
+                if (settings.warnings.includes('snow')) {
+                    const condition = (hour.condition || '').toLowerCase();
+                    if (condition.includes('snow')) {
+                        warnings.push({
+                            type: 'snow',
+                            time: timestamp,
+                            message: 'Schneewarnung'
+                        });
+                    }
+                }
+
+                // Nebel
+                if (settings.warnings.includes('fog')) {
+                    const visibility = hour.visibility || 10000;
+                    if (visibility <= settings.thresholds.visibility) {
+                        warnings.push({
+                            type: 'fog',
+                            time: timestamp,
+                            message: \`Nebelwarnung: Sichtweite \${visibility}m\`
+                        });
+                    }
+                }
+
+                // Glatteis
+                if (settings.warnings.includes('ice')) {
+                    const temp = hour.temperature || 0;
+                    const precip = hour.precipitation || 0;
+                    if (temp >= -2 && temp <= 2 && precip > 0) {
+                        warnings.push({
+                            type: 'ice',
+                            time: timestamp,
+                            message: \`Glatteiswarnung: \${temp}°C bei Niederschlag\`
+                        });
+                    }
+                }
+            }
+
+            return warnings;
+        }
+
+        // Benachrichtigung senden
+        function sendNotification(warning, settings) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const icons = {
+                    'rain': '🌧️', 'snow': '❄️', 'storm': '💨', 'thunder': '⛈️',
+                    'frost': '🥶', 'heat': '🌡️', 'fog': '🌫️', 'ice': '🧊'
+                };
+
+                const timeStr = warning.time.toLocaleString('de-DE', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                new Notification(\`\${icons[warning.type]} Wetterwarnung - \${settings.location.name}\`, {
+                    body: \`\${warning.message}\nZeitpunkt: \${timeStr}\`,
+                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="75" font-size="75">\${icons[warning.type]}</text></svg>',
+                    tag: 'weather-warning-' + warning.type,
+                    requireInteraction: true
+                });
+            }
+        }
+
+        // Status-Anzeige
+        function showStatus(elementId, type, message) {
+            const statusElement = document.getElementById(elementId);
+            statusElement.className = \`status \${type}\`;
+            statusElement.innerHTML = message;
+            statusElement.style.display = 'block';
+
+            if (type !== 'info') {
+                setTimeout(() => {
+                    statusElement.style.display = 'none';
+                }, 10000);
+            }
+        }
+
+        // Gespeicherte Einstellungen beim Laden wiederherstellen
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('dwd_warning_settings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                document.getElementById('location').value = settings.location.name;
+                locationData = settings.location;
+
+                document.getElementById('coordinates').innerHTML = \`
+                    <strong>Gespeichert:</strong> \${locationData.name}<br>
+                    <strong>Koordinaten:</strong> \${locationData.lat}°N, \${locationData.lon}°E
+                \`;
+                document.getElementById('coordinates').style.display = 'block';
+
+                settings.warnings.forEach(warning => {
+                    const checkbox = document.getElementById(\`warn_\${warning}\`);
+                    if (checkbox) checkbox.checked = true;
+                });
+
+                document.getElementById('hours_ahead').value = settings.hoursAhead;
+                updateValue('hours', settings.hoursAhead);
+
+                if (settings.checkInterval) {
+                    document.getElementById('check_interval').value = settings.checkInterval;
+                    updateValue('check_interval', settings.checkInterval);
+                }
+
+                if (settings.thresholds) {
+                    Object.entries({
+                        'rain_threshold': settings.thresholds.rainProbability,
+                        'rain_amount': settings.thresholds.rainAmount,
+                        'wind_speed': settings.thresholds.windSpeed,
+                        'temp_high': settings.thresholds.tempHigh,
+                        'temp_low': settings.thresholds.tempLow,
+                        'visibility': settings.thresholds.visibility
+                    }).forEach(([id, value]) => {
+                        document.getElementById(id).value = value;
+                        updateValue(id, value);
+                    });
+                }
+            }
+        });
+
+        // Beim Schließen/Verlassen warnen wenn Monitoring aktiv
+        window.addEventListener('beforeunload', (e) => {
+            if (isMonitoring) {
+                e.preventDefault();
+                e.returnValue = 'Die Wetter-Überwachung läuft noch. Wenn Sie die Seite schließen, werden keine Benachrichtigungen mehr gesendet.';
+            }
+        });
+    </script>
+</body>
+</html>
