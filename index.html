@@ -59,8 +59,7 @@
         }
 
         input[type="text"],
-        input[type="number"],
-        select {
+        input[type="number"] {
             width: 100%;
             padding: 12px;
             background-color: #2a2a2a;
@@ -72,8 +71,7 @@
         }
 
         input[type="text"]:focus,
-        input[type="number"]:focus,
-        select:focus {
+        input[type="number"]:focus {
             outline: none;
             border-color: #4da6ff;
         }
@@ -96,10 +94,6 @@
             margin-right: 10px;
             cursor: pointer;
             accent-color: #4da6ff;
-        }
-
-        .slider-container {
-            margin-top: 10px;
         }
 
         input[type="range"] {
@@ -158,9 +152,12 @@
             transform: scale(0.98);
         }
 
-        button:disabled {
-            background-color: #666666;
-            cursor: not-allowed;
+        button.stop-btn {
+            background-color: #ff6666;
+        }
+
+        button.stop-btn:hover {
+            background-color: #ff8888;
         }
 
         .status {
@@ -195,24 +192,6 @@
             font-style: italic;
         }
 
-        @media (max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-
-            h1 {
-                font-size: 1.5em;
-            }
-
-            .section {
-                padding: 15px;
-            }
-
-            .checkbox-group {
-                grid-template-columns: 1fr;
-            }
-        }
-
         .coordinates-display {
             background-color: #2a2a2a;
             padding: 10px;
@@ -221,12 +200,6 @@
             font-family: monospace;
             font-size: 0.9em;
             color: #4da6ff;
-        }
-
-        .advanced-settings {
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #444444;
         }
 
         .threshold-grid {
@@ -248,10 +221,19 @@
             border-left-color: #00ff00;
         }
 
-        .last-check {
-            font-size: 0.85em;
-            color: #999999;
-            margin-top: 8px;
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            .section {
+                padding: 15px;
+            }
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -263,7 +245,7 @@
             <h2>📍 Standort</h2>
             <div class="input-group">
                 <label for="location">Ortsname oder Postleitzahl:</label>
-                <input type="text" id="location" placeholder="z.B. Stuttgart oder 70173">
+                <input type="text" id="location" placeholder="z.B. Berlin oder 10115">
                 <p class="info-text">Geben Sie einen Ortsnamen oder eine PLZ ein</p>
             </div>
             <button onclick="verifyLocation()">Standort verifizieren</button>
@@ -277,102 +259,98 @@
                 <label>Wovor möchten Sie gewarnt werden?</label>
                 <div class="checkbox-group">
                     <div class="checkbox-item">
-                        <input type="checkbox" id="warn_rain" value="rain" checked>
+                        <input type="checkbox" id="warn_rain" checked>
                         <label for="warn_rain">Regen</label>
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="warn_snow" value="snow">
+                        <input type="checkbox" id="warn_snow">
                         <label for="warn_snow">Schnee</label>
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="warn_storm" value="storm" checked>
+                        <input type="checkbox" id="warn_storm" checked>
                         <label for="warn_storm">Sturm</label>
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="warn_thunder" value="thunder" checked>
+                        <input type="checkbox" id="warn_thunder" checked>
                         <label for="warn_thunder">Gewitter</label>
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="warn_frost" value="frost">
+                        <input type="checkbox" id="warn_frost">
                         <label for="warn_frost">Frost</label>
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="warn_heat" value="heat">
+                        <input type="checkbox" id="warn_heat">
                         <label for="warn_heat">Hitze</label>
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="warn_fog" value="fog">
+                        <input type="checkbox" id="warn_fog">
                         <label for="warn_fog">Nebel</label>
                     </div>
                     <div class="checkbox-item">
-                        <input type="checkbox" id="warn_ice" value="ice" checked>
+                        <input type="checkbox" id="warn_ice" checked>
                         <label for="warn_ice">Glatteis</label>
                     </div>
                 </div>
             </div>
 
             <div class="input-group">
-                <label for="hours_ahead">Wie viele Stunden im Voraus warnen? <span id="hours_value" class="value-display">6h</span></label>
-                <div class="slider-container">
-                    <input type="range" id="hours_ahead" min="1" max="72" value="6" oninput="updateValue('hours', this.value)">
-                </div>
-                <p class="info-text">1-72 Stunden Vorlaufzeit</p>
+                <label>Vorlaufzeit: <span id="hours_value" class="value-display">6 Stunden</span></label>
+                <input type="range" id="hours_ahead" min="1" max="72" value="6" oninput="updateHours()">
+                <p class="info-text">Wie viele Stunden im Voraus möchten Sie gewarnt werden?</p>
             </div>
 
             <div class="input-group">
-                <label for="check_interval">Prüfintervall: <span id="check_interval_value" class="value-display">30 Min</span></label>
-                <div class="slider-container">
-                    <input type="range" id="check_interval" min="5" max="120" step="5" value="30" oninput="updateValue('check_interval', this.value)">
-                </div>
+                <label>Prüfintervall: <span id="interval_value" class="value-display">30 Minuten</span></label>
+                <input type="range" id="check_interval" min="5" max="120" step="5" value="30" oninput="updateInterval()">
                 <p class="info-text">Wie oft soll das System die Wetterdaten prüfen?</p>
             </div>
 
-            <div class="advanced-settings">
-                <h3 style="color: #4da6ff; margin-bottom: 15px; font-size: 1.1em;">🎯 Schwellenwerte</h3>
+            <h3 style="color: #4da6ff; margin-top: 20px; margin-bottom: 15px;">🎯 Schwellenwerte</h3>
 
-                <div class="threshold-grid">
-                    <div class="input-group">
-                        <label for="rain_threshold">Regenwahrscheinlichkeit: <span id="rain_threshold_value" class="value-display">70%</span></label>
-                        <input type="range" id="rain_threshold" min="0" max="100" value="70" oninput="updateValue('rain_threshold', this.value)">
-                    </div>
+            <div class="threshold-grid">
+                <div class="input-group">
+                    <label>Regenwahrscheinlichkeit: <span id="rain_prob_value" class="value-display">70%</span></label>
+                    <input type="range" id="rain_prob" min="0" max="100" value="70" oninput="updateRainProb()">
+                </div>
 
-                    <div class="input-group">
-                        <label for="rain_amount">Regenmenge (mm): <span id="rain_amount_value" class="value-display">5 mm</span></label>
-                        <input type="range" id="rain_amount" min="0" max="50" value="5" oninput="updateValue('rain_amount', this.value)">
-                    </div>
+                <div class="input-group">
+                    <label>Regenmenge: <span id="rain_amount_value" class="value-display">5 mm</span></label>
+                    <input type="range" id="rain_amount" min="0" max="50" value="5" oninput="updateRainAmount()">
+                </div>
 
-                    <div class="input-group">
-                        <label for="wind_speed">Windgeschwindigkeit (km/h): <span id="wind_speed_value" class="value-display">50 km/h</span></label>
-                        <input type="range" id="wind_speed" min="0" max="150" value="50" oninput="updateValue('wind_speed', this.value)">
-                    </div>
+                <div class="input-group">
+                    <label>Windgeschwindigkeit: <span id="wind_value" class="value-display">50 km/h</span></label>
+                    <input type="range" id="wind_speed" min="0" max="150" value="50" oninput="updateWind()">
+                </div>
 
-                    <div class="input-group">
-                        <label for="temp_high">Höchsttemperatur (°C): <span id="temp_high_value" class="value-display">30°C</span></label>
-                        <input type="range" id="temp_high" min="20" max="45" value="30" oninput="updateValue('temp_high', this.value)">
-                    </div>
+                <div class="input-group">
+                    <label>Max. Temperatur: <span id="temp_high_value" class="value-display">30°C</span></label>
+                    <input type="range" id="temp_high" min="20" max="45" value="30" oninput="updateTempHigh()">
+                </div>
 
-                    <div class="input-group">
-                        <label for="temp_low">Tiefsttemperatur (°C): <span id="temp_low_value" class="value-display">0°C</span></label>
-                        <input type="range" id="temp_low" min="-20" max="10" value="0" oninput="updateValue('temp_low', this.value)">
-                    </div>
+                <div class="input-group">
+                    <label>Min. Temperatur: <span id="temp_low_value" class="value-display">0°C</span></label>
+                    <input type="range" id="temp_low" min="-20" max="10" value="0" oninput="updateTempLow()">
+                </div>
 
-                    <div class="input-group">
-                        <label for="visibility">Sichtweite (m): <span id="visibility_value" class="value-display">1000 m</span></label>
-                        <input type="range" id="visibility" min="0" max="10000" step="100" value="1000" oninput="updateValue('visibility', this.value)">
-                    </div>
+                <div class="input-group">
+                    <label>Sichtweite: <span id="visibility_value" class="value-display">1000 m</span></label>
+                    <input type="range" id="visibility" min="0" max="10000" step="100" value="1000" oninput="updateVisibility()">
                 </div>
             </div>
         </div>
 
         <div class="section">
-            <h2>🔔 Aktivierung</h2>
-            <button onclick="startMonitoring()" id="startBtn">Wetter-Überwachung starten</button>
-            <button onclick="stopMonitoring()" id="stopBtn" style="display: none; background-color: #ff6666;">Überwachung stoppen</button>
+            <h2>🔔 Monitoring starten</h2>
+            <button id="startBtn" onclick="startMonitoring()">Wetter-Überwachung starten</button>
+            <button id="stopBtn" class="stop-btn" onclick="stopMonitoring()" style="display: none;">Überwachung stoppen</button>
 
-            <div id="monitoring_display" class="monitoring-status" style="display: none;">
+            <div id="monitoring_status" class="monitoring-status" style="display: none;">
                 <div><strong>Status:</strong> <span id="status_text">Inaktiv</span></div>
-                <div class="last-check"><strong>Letzte Prüfung:</strong> <span id="last_check">Noch keine</span></div>
-                <div class="last-check"><strong>Nächste Prüfung:</strong> <span id="next_check">-</span></div>
+                <div style="margin-top: 8px; font-size: 0.9em; color: #999;">
+                    <strong>Letzte Prüfung:</strong> <span id="last_check">-</span><br>
+                    <strong>Nächste Prüfung:</strong> <span id="next_check">-</span>
+                </div>
             </div>
 
             <div id="notification_status" class="status"></div>
@@ -384,34 +362,62 @@
         let monitoringInterval = null;
         let isMonitoring = false;
 
-        // Wert-Updates für Slider
-        function updateValue(type, value) {
-            const displays = {
-                'hours': value + 'h',
-                'check_interval': value + ' Min',
-                'rain_threshold': value + '%',
-                'rain_amount': value + ' mm',
-                'wind_speed': value + ' km/h',
-                'temp_high': value + '°C',
-                'temp_low': value + '°C',
-                'visibility': value + ' m'
-            };
-            document.getElementById(type + '_value').textContent = displays[type];
+        // Slider Update-Funktionen
+        function updateHours() {
+            const value = document.getElementById('hours_ahead').value;
+            document.getElementById('hours_value').textContent = value + ' Stunden';
+        }
+
+        function updateInterval() {
+            const value = document.getElementById('check_interval').value;
+            document.getElementById('interval_value').textContent = value + ' Minuten';
+        }
+
+        function updateRainProb() {
+            const value = document.getElementById('rain_prob').value;
+            document.getElementById('rain_prob_value').textContent = value + '%';
+        }
+
+        function updateRainAmount() {
+            const value = document.getElementById('rain_amount').value;
+            document.getElementById('rain_amount_value').textContent = value + ' mm';
+        }
+
+        function updateWind() {
+            const value = document.getElementById('wind_speed').value;
+            document.getElementById('wind_value').textContent = value + ' km/h';
+        }
+
+        function updateTempHigh() {
+            const value = document.getElementById('temp_high').value;
+            document.getElementById('temp_high_value').textContent = value + '°C';
+        }
+
+        function updateTempLow() {
+            const value = document.getElementById('temp_low').value;
+            document.getElementById('temp_low_value').textContent = value + '°C';
+        }
+
+        function updateVisibility() {
+            const value = document.getElementById('visibility').value;
+            document.getElementById('visibility_value').textContent = value + ' m';
         }
 
         // Standort verifizieren
         async function verifyLocation() {
             const location = document.getElementById('location').value.trim();
             if (!location) {
-                showStatus('notification_status', 'error', 'Bitte geben Sie einen Standort ein.');
+                showStatus('error', 'Bitte geben Sie einen Standort ein.');
                 return;
             }
 
-            showStatus('notification_status', 'info', 'Standort wird gesucht...');
+            showStatus('info', 'Standort wird gesucht...');
 
             try {
                 const response = await fetch(
-                    \`https://nominatim.openstreetmap.org/search?q=\${encodeURIComponent(location)}&country=Germany&format=json&limit=1\`,
+                    'https://nominatim.openstreetmap.org/search?q=' + 
+                    encodeURIComponent(location) + 
+                    '&country=Germany&format=json&limit=1',
                     {
                         headers: {
                             'User-Agent': 'DWD-Weather-Warning-System'
@@ -428,31 +434,34 @@
                         lon: parseFloat(data[0].lon).toFixed(4)
                     };
 
-                    document.getElementById('coordinates').innerHTML = \`
-                        <strong>Gefunden:</strong> \${locationData.name}<br>
-                        <strong>Koordinaten:</strong> \${locationData.lat}°N, \${locationData.lon}°E
-                    \`;
+                    document.getElementById('coordinates').innerHTML = 
+                        '<strong>Gefunden:</strong> ' + locationData.name + '<br>' +
+                        '<strong>Koordinaten:</strong> ' + locationData.lat + '°N, ' + locationData.lon + '°E';
                     document.getElementById('coordinates').style.display = 'block';
-                    showStatus('notification_status', 'success', '✓ Standort erfolgreich verifiziert!');
 
-                    // Speichern
+                    showStatus('success', '✓ Standort erfolgreich verifiziert!');
                     saveSettings();
                 } else {
-                    showStatus('notification_status', 'error', 'Standort konnte nicht gefunden werden.');
+                    showStatus('error', 'Standort konnte nicht gefunden werden.');
                 }
             } catch (error) {
-                showStatus('notification_status', 'error', 'Fehler bei der Standortsuche: ' + error.message);
+                showStatus('error', 'Fehler bei der Standortsuche: ' + error.message);
             }
         }
 
         // Einstellungen speichern
         function saveSettings() {
-            if (!locationData) return;
+            if (!locationData) return null;
 
             const warnings = [];
-            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
-                warnings.push(cb.value);
-            });
+            if (document.getElementById('warn_rain').checked) warnings.push('rain');
+            if (document.getElementById('warn_snow').checked) warnings.push('snow');
+            if (document.getElementById('warn_storm').checked) warnings.push('storm');
+            if (document.getElementById('warn_thunder').checked) warnings.push('thunder');
+            if (document.getElementById('warn_frost').checked) warnings.push('frost');
+            if (document.getElementById('warn_heat').checked) warnings.push('heat');
+            if (document.getElementById('warn_fog').checked) warnings.push('fog');
+            if (document.getElementById('warn_ice').checked) warnings.push('ice');
 
             const settings = {
                 location: locationData,
@@ -460,14 +469,13 @@
                 hoursAhead: parseInt(document.getElementById('hours_ahead').value),
                 checkInterval: parseInt(document.getElementById('check_interval').value),
                 thresholds: {
-                    rainProbability: parseInt(document.getElementById('rain_threshold').value),
+                    rainProbability: parseInt(document.getElementById('rain_prob').value),
                     rainAmount: parseFloat(document.getElementById('rain_amount').value),
                     windSpeed: parseInt(document.getElementById('wind_speed').value),
                     tempHigh: parseInt(document.getElementById('temp_high').value),
                     tempLow: parseInt(document.getElementById('temp_low').value),
                     visibility: parseInt(document.getElementById('visibility').value)
-                },
-                timestamp: new Date().toISOString()
+                }
             };
 
             localStorage.setItem('dwd_warning_settings', JSON.stringify(settings));
@@ -477,17 +485,13 @@
         // Monitoring starten
         async function startMonitoring() {
             if (!locationData) {
-                showStatus('notification_status', 'error', 'Bitte verifizieren Sie zuerst Ihren Standort.');
+                showStatus('error', 'Bitte verifizieren Sie zuerst Ihren Standort.');
                 return;
             }
 
-            const warnings = [];
-            document.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
-                warnings.push(cb.value);
-            });
-
+            const warnings = saveSettings().warnings;
             if (warnings.length === 0) {
-                showStatus('notification_status', 'error', 'Bitte wählen Sie mindestens einen Warnparameter aus.');
+                showStatus('error', 'Bitte wählen Sie mindestens einen Warnparameter aus.');
                 return;
             }
 
@@ -495,7 +499,7 @@
             if ('Notification' in window && Notification.permission !== 'granted') {
                 const permission = await Notification.requestPermission();
                 if (permission !== 'granted') {
-                    showStatus('notification_status', 'error', 'Push-Benachrichtigungen wurden abgelehnt. Das System kann nicht starten.');
+                    showStatus('error', 'Push-Benachrichtigungen wurden abgelehnt.');
                     return;
                 }
             }
@@ -505,19 +509,19 @@
 
             document.getElementById('startBtn').style.display = 'none';
             document.getElementById('stopBtn').style.display = 'block';
-            document.getElementById('monitoring_display').style.display = 'block';
-            document.getElementById('monitoring_display').classList.add('active');
+            document.getElementById('monitoring_status').style.display = 'block';
+            document.getElementById('monitoring_status').classList.add('active');
             document.getElementById('status_text').textContent = '🟢 Aktiv';
             document.getElementById('status_text').style.color = '#00ff00';
 
-            showStatus('notification_status', 'success', '✓ Wetter-Überwachung gestartet! Sie erhalten Benachrichtigungen basierend auf Ihren Einstellungen.');
+            showStatus('success', '✓ Wetter-Überwachung gestartet! Sie erhalten Benachrichtigungen bei Schwellenwert-Überschreitung.');
 
-            // Erste Prüfung sofort
+            // Erste Prüfung
             await checkWeather(settings);
 
-            // Dann regelmäßig prüfen
+            // Regelmäßige Prüfung
             const intervalMs = settings.checkInterval * 60 * 1000;
-            monitoringInterval = setInterval(() => {
+            monitoringInterval = setInterval(function() {
                 if (isMonitoring) {
                     checkWeather(settings);
                 }
@@ -534,12 +538,12 @@
 
             document.getElementById('startBtn').style.display = 'block';
             document.getElementById('stopBtn').style.display = 'none';
-            document.getElementById('monitoring_display').classList.remove('active');
+            document.getElementById('monitoring_status').classList.remove('active');
             document.getElementById('status_text').textContent = '⚪ Gestoppt';
             document.getElementById('status_text').style.color = '#999999';
             document.getElementById('next_check').textContent = '-';
 
-            showStatus('notification_status', 'info', 'Wetter-Überwachung gestoppt.');
+            showStatus('info', 'Wetter-Überwachung gestoppt.');
         }
 
         // Wetter prüfen
@@ -551,10 +555,13 @@
             document.getElementById('next_check').textContent = nextCheck.toLocaleTimeString('de-DE');
 
             try {
-                // Wetterdaten von Bright Sky API abrufen
                 const endDate = new Date(now.getTime() + settings.hoursAhead * 60 * 60 * 1000);
 
-                const url = \`https://api.brightsky.dev/weather?lat=\${settings.location.lat}&lon=\${settings.location.lon}&date=\${now.toISOString().split('T')[0]}&last_date=\${endDate.toISOString().split('T')[0]}\`;
+                const url = 'https://api.brightsky.dev/weather?' +
+                           'lat=' + settings.location.lat +
+                           '&lon=' + settings.location.lon +
+                           '&date=' + now.toISOString().split('T')[0] +
+                           '&last_date=' + endDate.toISOString().split('T')[0];
 
                 const response = await fetch(url);
                 const data = await response.json();
@@ -564,7 +571,11 @@
 
                     if (warnings.length > 0) {
                         console.log('Warnungen gefunden:', warnings);
-                        warnings.forEach(warning => sendNotification(warning, settings));
+                        for (let i = 0; i < warnings.length; i++) {
+                            sendNotification(warnings[i], settings);
+                        }
+                    } else {
+                        console.log('Keine Warnungen - alles OK');
                     }
                 }
             } catch (error) {
@@ -572,16 +583,17 @@
             }
         }
 
-        // Wetterdaten analysieren
+        // Wetter analysieren
         function analyzeWeather(weatherData, settings) {
             const warnings = [];
             const forecastData = weatherData.slice(0, settings.hoursAhead);
 
-            for (const hour of forecastData) {
+            for (let i = 0; i < forecastData.length; i++) {
+                const hour = forecastData[i];
                 const timestamp = new Date(hour.timestamp);
 
                 // Regen
-                if (settings.warnings.includes('rain')) {
+                if (settings.warnings.indexOf('rain') !== -1) {
                     const precip = hour.precipitation || 0;
                     const precipProb = hour.precipitation_probability || 0;
 
@@ -590,27 +602,27 @@
                         warnings.push({
                             type: 'rain',
                             time: timestamp,
-                            message: \`Regenwarnung: \${precip}mm bei \${precipProb}% Wahrscheinlichkeit\`
+                            message: 'Regenwarnung: ' + precip + 'mm bei ' + precipProb + '% Wahrscheinlichkeit'
                         });
                     }
                 }
 
                 // Sturm
-                if (settings.warnings.includes('storm')) {
+                if (settings.warnings.indexOf('storm') !== -1) {
                     const windSpeed = hour.wind_speed || 0;
                     if (windSpeed >= settings.thresholds.windSpeed) {
                         warnings.push({
                             type: 'storm',
                             time: timestamp,
-                            message: \`Sturmwarnung: \${windSpeed} km/h\`
+                            message: 'Sturmwarnung: ' + windSpeed + ' km/h'
                         });
                     }
                 }
 
                 // Gewitter
-                if (settings.warnings.includes('thunder')) {
+                if (settings.warnings.indexOf('thunder') !== -1) {
                     const condition = (hour.condition || '').toLowerCase();
-                    if (condition.includes('thunderstorm')) {
+                    if (condition.indexOf('thunderstorm') !== -1) {
                         warnings.push({
                             type: 'thunder',
                             time: timestamp,
@@ -620,33 +632,33 @@
                 }
 
                 // Hitze
-                if (settings.warnings.includes('heat')) {
+                if (settings.warnings.indexOf('heat') !== -1) {
                     const temp = hour.temperature || 0;
                     if (temp >= settings.thresholds.tempHigh) {
                         warnings.push({
                             type: 'heat',
                             time: timestamp,
-                            message: \`Hitzewarnung: \${temp}°C\`
+                            message: 'Hitzewarnung: ' + temp + '°C'
                         });
                     }
                 }
 
                 // Frost
-                if (settings.warnings.includes('frost')) {
+                if (settings.warnings.indexOf('frost') !== -1) {
                     const temp = hour.temperature || 0;
                     if (temp <= settings.thresholds.tempLow) {
                         warnings.push({
                             type: 'frost',
                             time: timestamp,
-                            message: \`Frostwarnung: \${temp}°C\`
+                            message: 'Frostwarnung: ' + temp + '°C'
                         });
                     }
                 }
 
                 // Schnee
-                if (settings.warnings.includes('snow')) {
+                if (settings.warnings.indexOf('snow') !== -1) {
                     const condition = (hour.condition || '').toLowerCase();
-                    if (condition.includes('snow')) {
+                    if (condition.indexOf('snow') !== -1) {
                         warnings.push({
                             type: 'snow',
                             time: timestamp,
@@ -656,26 +668,26 @@
                 }
 
                 // Nebel
-                if (settings.warnings.includes('fog')) {
+                if (settings.warnings.indexOf('fog') !== -1) {
                     const visibility = hour.visibility || 10000;
                     if (visibility <= settings.thresholds.visibility) {
                         warnings.push({
                             type: 'fog',
                             time: timestamp,
-                            message: \`Nebelwarnung: Sichtweite \${visibility}m\`
+                            message: 'Nebelwarnung: Sichtweite ' + visibility + 'm'
                         });
                     }
                 }
 
                 // Glatteis
-                if (settings.warnings.includes('ice')) {
+                if (settings.warnings.indexOf('ice') !== -1) {
                     const temp = hour.temperature || 0;
                     const precip = hour.precipitation || 0;
                     if (temp >= -2 && temp <= 2 && precip > 0) {
                         warnings.push({
                             type: 'ice',
                             time: timestamp,
-                            message: \`Glatteiswarnung: \${temp}°C bei Niederschlag\`
+                            message: 'Glatteiswarnung: ' + temp + '°C bei Niederschlag'
                         });
                     }
                 }
@@ -688,8 +700,14 @@
         function sendNotification(warning, settings) {
             if ('Notification' in window && Notification.permission === 'granted') {
                 const icons = {
-                    'rain': '🌧️', 'snow': '❄️', 'storm': '💨', 'thunder': '⛈️',
-                    'frost': '🥶', 'heat': '🌡️', 'fog': '🌫️', 'ice': '🧊'
+                    'rain': '🌧️',
+                    'snow': '❄️',
+                    'storm': '💨',
+                    'thunder': '⛈️',
+                    'frost': '🥶',
+                    'heat': '🌡️',
+                    'fog': '🌫️',
+                    'ice': '🧊'
                 };
 
                 const timeStr = warning.time.toLocaleString('de-DE', {
@@ -699,77 +717,103 @@
                     minute: '2-digit'
                 });
 
-                new Notification(\`\${icons[warning.type]} Wetterwarnung - \${settings.location.name}\`, {
-                    body: \`\${warning.message}\nZeitpunkt: \${timeStr}\`,
-                    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="75" font-size="75">\${icons[warning.type]}</text></svg>',
-                    tag: 'weather-warning-' + warning.type,
-                    requireInteraction: true
-                });
+                new Notification(
+                    icons[warning.type] + ' Wetterwarnung - ' + settings.location.name,
+                    {
+                        body: warning.message + '\nZeitpunkt: ' + timeStr,
+                        tag: 'weather-warning-' + warning.type,
+                        requireInteraction: true
+                    }
+                );
             }
         }
 
-        // Status-Anzeige
-        function showStatus(elementId, type, message) {
-            const statusElement = document.getElementById(elementId);
-            statusElement.className = \`status \${type}\`;
+        // Status anzeigen
+        function showStatus(type, message) {
+            const statusElement = document.getElementById('notification_status');
+            statusElement.className = 'status ' + type;
             statusElement.innerHTML = message;
             statusElement.style.display = 'block';
 
             if (type !== 'info') {
-                setTimeout(() => {
+                setTimeout(function() {
                     statusElement.style.display = 'none';
-                }, 10000);
+                }, 8000);
             }
         }
 
-        // Gespeicherte Einstellungen beim Laden wiederherstellen
-        window.addEventListener('load', () => {
+        // Gespeicherte Einstellungen wiederherstellen
+        window.addEventListener('load', function() {
             const saved = localStorage.getItem('dwd_warning_settings');
             if (saved) {
-                const settings = JSON.parse(saved);
-                document.getElementById('location').value = settings.location.name;
-                locationData = settings.location;
+                try {
+                    const settings = JSON.parse(saved);
 
-                document.getElementById('coordinates').innerHTML = \`
-                    <strong>Gespeichert:</strong> \${locationData.name}<br>
-                    <strong>Koordinaten:</strong> \${locationData.lat}°N, \${locationData.lon}°E
-                \`;
-                document.getElementById('coordinates').style.display = 'block';
+                    if (settings.location) {
+                        document.getElementById('location').value = settings.location.name;
+                        locationData = settings.location;
 
-                settings.warnings.forEach(warning => {
-                    const checkbox = document.getElementById(\`warn_\${warning}\`);
-                    if (checkbox) checkbox.checked = true;
-                });
+                        document.getElementById('coordinates').innerHTML = 
+                            '<strong>Gespeichert:</strong> ' + locationData.name + '<br>' +
+                            '<strong>Koordinaten:</strong> ' + locationData.lat + '°N, ' + locationData.lon + '°E';
+                        document.getElementById('coordinates').style.display = 'block';
+                    }
 
-                document.getElementById('hours_ahead').value = settings.hoursAhead;
-                updateValue('hours', settings.hoursAhead);
+                    if (settings.warnings) {
+                        settings.warnings.forEach(function(warning) {
+                            const checkbox = document.getElementById('warn_' + warning);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                    }
 
-                if (settings.checkInterval) {
-                    document.getElementById('check_interval').value = settings.checkInterval;
-                    updateValue('check_interval', settings.checkInterval);
-                }
+                    if (settings.hoursAhead) {
+                        document.getElementById('hours_ahead').value = settings.hoursAhead;
+                        updateHours();
+                    }
 
-                if (settings.thresholds) {
-                    Object.entries({
-                        'rain_threshold': settings.thresholds.rainProbability,
-                        'rain_amount': settings.thresholds.rainAmount,
-                        'wind_speed': settings.thresholds.windSpeed,
-                        'temp_high': settings.thresholds.tempHigh,
-                        'temp_low': settings.thresholds.tempLow,
-                        'visibility': settings.thresholds.visibility
-                    }).forEach(([id, value]) => {
-                        document.getElementById(id).value = value;
-                        updateValue(id, value);
-                    });
+                    if (settings.checkInterval) {
+                        document.getElementById('check_interval').value = settings.checkInterval;
+                        updateInterval();
+                    }
+
+                    if (settings.thresholds) {
+                        if (settings.thresholds.rainProbability !== undefined) {
+                            document.getElementById('rain_prob').value = settings.thresholds.rainProbability;
+                            updateRainProb();
+                        }
+                        if (settings.thresholds.rainAmount !== undefined) {
+                            document.getElementById('rain_amount').value = settings.thresholds.rainAmount;
+                            updateRainAmount();
+                        }
+                        if (settings.thresholds.windSpeed !== undefined) {
+                            document.getElementById('wind_speed').value = settings.thresholds.windSpeed;
+                            updateWind();
+                        }
+                        if (settings.thresholds.tempHigh !== undefined) {
+                            document.getElementById('temp_high').value = settings.thresholds.tempHigh;
+                            updateTempHigh();
+                        }
+                        if (settings.thresholds.tempLow !== undefined) {
+                            document.getElementById('temp_low').value = settings.thresholds.tempLow;
+                            updateTempLow();
+                        }
+                        if (settings.thresholds.visibility !== undefined) {
+                            document.getElementById('visibility').value = settings.thresholds.visibility;
+                            updateVisibility();
+                        }
+                    }
+                } catch (e) {
+                    console.error('Fehler beim Wiederherstellen der Einstellungen:', e);
                 }
             }
         });
 
-        // Beim Schließen/Verlassen warnen wenn Monitoring aktiv
-        window.addEventListener('beforeunload', (e) => {
+        // Warnung beim Schließen
+        window.addEventListener('beforeunload', function(e) {
             if (isMonitoring) {
                 e.preventDefault();
                 e.returnValue = 'Die Wetter-Überwachung läuft noch. Wenn Sie die Seite schließen, werden keine Benachrichtigungen mehr gesendet.';
+                return e.returnValue;
             }
         });
     </script>
